@@ -1,0 +1,1351 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ôn Tập Sinh Học 10 - Cuối Học Kì I</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    },
+                    colors: {
+                        bio: {
+                            50: '#f0fdf4',
+                            100: '#dcfce7',
+                            200: '#bbf7d0',
+                            300: '#86efac',
+                            400: '#4ade80',
+                            500: '#22c55e',
+                            600: '#16a34a',
+                            700: '#15803d',
+                            800: '#166534',
+                            900: '#14532d',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            background-color: #f4f9f5;
+            scroll-behavior: smooth;
+        }
+        /* Hiệu ứng trượt mượt mà cho khung giải thích */
+        .explanation-box {
+            animation: slideDown 0.28s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+        @keyframes slideDown {
+            from {
+                opacity: 0;
+                transform: translateY(-8px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        /* Tùy chỉnh thanh cuộn */
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #f0fdf4;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #86efac;
+            border-radius: 9999px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #22c55e;
+        }
+    </style>
+</head>
+<body class="text-slate-800 antialiased min-h-screen flex flex-col">
+
+    <!-- Header cố định trên cùng -->
+    <header class="sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b border-bio-200 shadow-sm">
+        <div class="max-w-5xl mx-auto px-4 py-3">
+            <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-3">
+                <!-- Tiêu đề -->
+                <div class="flex items-center gap-3">
+                    <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-bio-500 to-bio-700 text-white flex items-center justify-center shadow-md shrink-0">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M19.428 15.428a2 2 0 00-1.022-.547l-2.387-.477a6 6 0 00-3.86.517l-.318.158a6 6 0 01-3.86.517L6.05 15.21a2 2 0 00-1.806.547M8 4h8l-1 1v5.172a2 2 0 00.586 1.414l5 5c1.26 1.26.367 3.414-1.415 3.414H4.828c-1.782 0-2.674-2.154-1.414-3.414l5-5A2 2 0 009 10.172V5L8 4z" />
+                        </svg>
+                    </div>
+                    <div>
+                        <h1 class="text-base sm:text-lg font-bold text-bio-900 leading-tight">ÔN TẬP SINH HỌC 10 – CUỐI KÌ I</h1>
+                        <p class="text-xs text-slate-500 font-medium">Luyện tập tương tác & Giải thích chi tiết theo đề cương</p>
+                    </div>
+                </div>
+
+                <!-- Thống kê điểm số real-time -->
+                <div class="grid grid-cols-4 gap-2 bg-bio-50/80 p-2 rounded-xl border border-bio-200/80 text-center">
+                    <div class="px-2">
+                        <div class="text-[11px] uppercase tracking-wider text-slate-500 font-semibold">Đã làm</div>
+                        <div class="text-sm sm:text-base font-bold text-slate-800"><span id="stat-done">0</span><span class="text-xs font-normal text-slate-400">/<span id="stat-total">47</span></span></div>
+                    </div>
+                    <div class="px-2 border-l border-bio-200">
+                        <div class="text-[11px] uppercase tracking-wider text-bio-600 font-semibold">Đúng</div>
+                        <div id="stat-correct" class="text-sm sm:text-base font-bold text-bio-600">0</div>
+                    </div>
+                    <div class="px-2 border-l border-bio-200">
+                        <div class="text-[11px] uppercase tracking-wider text-rose-600 font-semibold">Sai</div>
+                        <div id="stat-wrong" class="text-sm sm:text-base font-bold text-rose-600">0</div>
+                    </div>
+                    <div class="px-2 border-l border-bio-200">
+                        <div class="text-[11px] uppercase tracking-wider text-amber-600 font-semibold">Chính xác</div>
+                        <div id="stat-rate" class="text-sm sm:text-base font-bold text-amber-600">0%</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Thanh tiến độ -->
+            <div class="mt-2.5 flex items-center gap-3">
+                <div class="w-full bg-slate-200 rounded-full h-2 overflow-hidden">
+                    <div id="progress-bar" class="bg-gradient-to-r from-bio-500 to-emerald-500 h-2 rounded-full transition-all duration-300" style="width: 0%"></div>
+                </div>
+                <span id="progress-text" class="text-xs font-semibold text-bio-800 whitespace-nowrap">0%</span>
+            </div>
+        </div>
+    </header>
+
+    <!-- Thanh công cụ điều hướng & Bộ lọc -->
+    <div class="bg-white border-b border-slate-200 shadow-xs">
+        <div class="max-w-5xl mx-auto px-4 py-3 flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+            <!-- Chuyển nhanh giữa các phần -->
+            <div class="flex items-center gap-1.5 overflow-x-auto pb-1 lg:pb-0 no-scrollbar">
+                <button onclick="setSectionFilter('ALL')" id="tab-ALL" class="tab-btn active px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition-all whitespace-nowrap bg-bio-600 text-white shadow-xs">
+                    Tất cả (4 phần)
+                </button>
+                <button onclick="setSectionFilter('P1')" id="tab-P1" class="tab-btn px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition-all whitespace-nowrap bg-slate-100 text-slate-600 hover:bg-bio-50 hover:text-bio-700">
+                    Phần I: Trắc nghiệm (25)
+                </button>
+                <button onclick="setSectionFilter('P2')" id="tab-P2" class="tab-btn px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition-all whitespace-nowrap bg-slate-100 text-slate-600 hover:bg-bio-50 hover:text-bio-700">
+                    Phần II: Đúng/Sai (4)
+                </button>
+                <button onclick="setSectionFilter('P3')" id="tab-P3" class="tab-btn px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition-all whitespace-nowrap bg-slate-100 text-slate-600 hover:bg-bio-50 hover:text-bio-700">
+                    Phần III: Trả lời ngắn (6)
+                </button>
+                <button onclick="setSectionFilter('P4')" id="tab-P4" class="tab-btn px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition-all whitespace-nowrap bg-slate-100 text-slate-600 hover:bg-bio-50 hover:text-bio-700">
+                    Phần IV: Tự luận (3)
+                </button>
+            </div>
+
+            <!-- Các nút chức năng -->
+            <div class="flex flex-wrap items-center gap-2">
+                <button onclick="toggleWrongOnly()" id="btn-wrong-only" class="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold border border-rose-200 bg-rose-50/70 text-rose-700 hover:bg-rose-100 transition-all">
+                    <span id="wrong-filter-dot" class="w-2 h-2 rounded-full bg-rose-500"></span>
+                    <span id="wrong-filter-label">Chỉ xem câu sai</span>
+                </button>
+
+                <button onclick="shufflePart1()" class="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold border border-slate-200 bg-white text-slate-700 hover:bg-slate-50 transition-all" title="Xáo trộn thứ tự các câu hỏi Phần I">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-3.5 w-3.5 text-bio-600" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+                    </svg>
+                    <span>Xáo trộn Phần I</span>
+                </button>
+
+                <button onclick="openResetModal()" class="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold border border-slate-200 bg-white text-slate-700 hover:bg-amber-50 hover:text-amber-700 hover:border-amber-200 transition-all">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+                    </svg>
+                    <span>Làm lại từ đầu</span>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Thông báo Toast nhỏ gọn -->
+    <div id="toast" class="fixed bottom-5 right-5 z-50 hidden transform transition-all duration-300">
+        <div class="bg-slate-900 text-white px-4 py-2.5 rounded-xl shadow-lg text-sm font-medium flex items-center gap-2">
+            <span id="toast-icon">✅</span>
+            <span id="toast-msg">Thông báo</span>
+        </div>
+    </div>
+
+    <!-- Modal xác nhận Làm lại từ đầu (thay thế confirm()) -->
+    <div id="reset-modal" class="fixed inset-0 z-50 hidden bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-xl border border-slate-100 explanation-box">
+            <div class="w-12 h-12 rounded-full bg-amber-100 text-amber-600 flex items-center justify-center mb-4">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
+                </svg>
+            </div>
+            <h3 class="text-lg font-bold text-slate-900 mb-1">Làm lại toàn bộ bài tập?</h3>
+            <p class="text-sm text-slate-600 mb-6">Tất cả đáp án bạn đã chọn và điểm thống kê hiện tại sẽ được đặt lại về 0 để bạn luyện tập lại từ đầu.</p>
+            <div class="flex justify-end gap-2.5">
+                <button onclick="closeResetModal()" class="px-4 py-2 rounded-xl text-sm font-semibold text-slate-600 bg-slate-100 hover:bg-slate-200 transition-colors">Hủy bỏ</button>
+                <button onclick="confirmReset()" class="px-4 py-2 rounded-xl text-sm font-semibold text-white bg-bio-600 hover:bg-bio-700 shadow-sm transition-colors">Đồng ý làm lại</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Nội dung chính -->
+    <main class="max-w-5xl mx-auto px-4 py-6 w-full flex-1 space-y-8">
+        <!-- Trạng thái trống khi lọc câu sai -->
+        <div id="empty-wrong-state" class="hidden bg-white rounded-2xl p-8 text-center border border-bio-200 shadow-xs">
+            <div class="w-16 h-16 rounded-full bg-bio-100 text-bio-600 flex items-center justify-center mx-auto mb-4">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-8 w-8" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+                </svg>
+            </div>
+            <h3 class="text-lg font-bold text-slate-800 mb-1">Tuyệt vời! Chưa có câu nào làm sai</h3>
+            <p class="text-sm text-slate-500 mb-4">Bạn chưa có câu trả lời sai nào trong phần đang chọn. Hãy tiếp tục làm bài nhé!</p>
+            <button onclick="toggleWrongOnly()" class="px-4 py-2 rounded-xl bg-bio-600 text-white text-sm font-semibold hover:bg-bio-700 transition-colors">
+                Quay lại xem tất cả câu hỏi
+            </button>
+        </div>
+
+        <!-- PHẦN I: TRẮC NGHIỆM NHIỀU LỰA CHỌN -->
+        <section id="section-P1" class="space-y-4">
+            <div class="flex items-center justify-between bg-gradient-to-r from-bio-700 to-bio-600 text-white px-5 py-3.5 rounded-2xl shadow-sm">
+                <div>
+                    <h2 class="text-base sm:text-lg font-bold">I. TRẮC NGHIỆM NHIỀU LỰA CHỌN (25 CÂU)</h2>
+                    <p class="text-xs text-bio-100 mt-0.5">Click chọn 1 phương án đúng nhất (A, B, C hoặc D). Giải thích sẽ hiện ngay nếu bạn chọn sai.</p>
+                </div>
+                <span class="hidden sm:inline-block px-3 py-1 bg-white/20 rounded-lg text-xs font-semibold">25 câu</span>
+            </div>
+            <div id="container-P1" class="space-y-4"></div>
+        </section>
+
+        <!-- PHẦN II: TRẮC NGHIỆM ĐÚNG / SAI -->
+        <section id="section-P2" class="space-y-4">
+            <div class="flex items-center justify-between bg-gradient-to-r from-emerald-700 to-teal-600 text-white px-5 py-3.5 rounded-2xl shadow-sm">
+                <div>
+                    <h2 class="text-base sm:text-lg font-bold">II. TRẮC NGHIỆM ĐÚNG / SAI (4 CÂU – 16 Ý)</h2>
+                    <p class="text-xs text-emerald-100 mt-0.5">Trong mỗi ý a), b), c), d), hãy chọn nhận định đó là Đúng hay Sai.</p>
+                </div>
+                <span class="hidden sm:inline-block px-3 py-1 bg-white/20 rounded-lg text-xs font-semibold">16 ý</span>
+            </div>
+            <div id="container-P2" class="space-y-5"></div>
+        </section>
+
+        <!-- PHẦN III: TRẮC NGHIỆM TRẢ LỜI NGẮN -->
+        <section id="section-P3" class="space-y-4">
+            <div class="flex items-center justify-between bg-gradient-to-r from-teal-700 to-cyan-700 text-white px-5 py-3.5 rounded-2xl shadow-sm">
+                <div>
+                    <h2 class="text-base sm:text-lg font-bold">III. TRẮC NGHIỆM TRẢ LỜI NGẮN (6 CÂU)</h2>
+                    <p class="text-xs text-cyan-100 mt-0.5">Nhập đáp án bằng một số nguyên vào ô trống và nhấn "Kiểm tra".</p>
+                </div>
+                <span class="hidden sm:inline-block px-3 py-1 bg-white/20 rounded-lg text-xs font-semibold">6 câu</span>
+            </div>
+            <div id="container-P3" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+        </section>
+
+        <!-- PHẦN IV: TỰ LUẬN -->
+        <section id="section-P4" class="space-y-4">
+            <div class="flex items-center justify-between bg-gradient-to-r from-slate-800 to-slate-700 text-white px-5 py-3.5 rounded-2xl shadow-sm">
+                <div>
+                    <h2 class="text-base sm:text-lg font-bold">IV. CÂU HỎI TỰ LUẬN ÔN TẬP (3 CÂU)</h2>
+                    <p class="text-xs text-slate-300 mt-0.5">Tự nhẩm lại kiến thức theo sơ đồ, sau đó bấm nút để đối chiếu đáp án chuẩn.</p>
+                </div>
+                <span class="hidden sm:inline-block px-3 py-1 bg-white/20 rounded-lg text-xs font-semibold">3 câu</span>
+            </div>
+            <div id="container-P4" class="space-y-4"></div>
+        </section>
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-white border-t border-slate-200 mt-12 py-6 text-center text-xs text-slate-500">
+        <div class="max-w-5xl mx-auto px-4">
+            <p class="font-semibold text-bio-800 mb-1">Nội dung ôn tập Sinh học 10 Cuối Học Kì I – Năm học 2026–2027</p>
+            <p>Ứng dụng luyện tập tương tác tự động chấm điểm và giải thích kiến thức cốt lõi.</p>
+        </div>
+    </footer>
+
+    <!-- Nút cuộn lên đầu trang -->
+    <button onclick="window.scrollTo({top: 0, behavior: 'smooth'})" id="scroll-top-btn" class="fixed bottom-5 left-5 z-40 hidden w-10 h-10 rounded-full bg-bio-600 text-white shadow-lg hover:bg-bio-700 flex items-center justify-center transition-all" title="Lên đầu trang">
+        <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M5 15l7-7 7 7" />
+        </svg>
+    </button>
+
+    <script>
+        // =========================================================================
+        // DỮ LIỆU NGÂN HÀNG CÂU HỎI TỪ TÀI LIỆU "Ôn tạp Sinh 10_CK1.docx"
+        // =========================================================================
+
+        const originalPart1Data = [
+            {
+                id: 1,
+                question: "Đơn vị cấu trúc và chức năng cơ bản của mọi cơ thể sống là",
+                options: ["cơ quan.", "tế bào.", "mô.", "phân tử."],
+                correct: 1, // B
+                explanation: "Theo sơ đồ các cấp độ tổ chức sống cơ bản (Tế bào → Cơ thể → Quần thể → Quần xã → Hệ sinh thái), tế bào là cấp độ cơ bản nhất, là đơn vị cấu trúc và chức năng của mọi cơ thể sống."
+            },
+            {
+                id: 2,
+                question: "Khả năng nào giúp nguyên tố carbon tạo nên bộ khung đa dạng của các phân tử hữu cơ?",
+                options: [
+                    "Chỉ liên kết được với nguyên tử oxygen.",
+                    "Chỉ có mặt trong các phân tử lipid.",
+                    "Luôn tạo phân tử có cấu trúc giống nhau.",
+                    "Có thể tạo bốn liên kết cộng hóa trị."
+                ],
+                correct: 3, // D
+                explanation: "Nguyên tử carbon có 4 electron lớp ngoài cùng nên có thể tạo 4 liên kết cộng hóa trị với các nguyên tử khác (kể cả với chính nguyên tử carbon), từ đó tạo nên bộ khung mạch thẳng, mạch nhánh, mạch vòng rất đa dạng cho các phân tử hữu cơ."
+            },
+            {
+                id: 3,
+                question: "Đơn phân cấu tạo nên protein là",
+                options: ["amino acid.", "glucose.", "glycerol.", "nucleotide."],
+                correct: 0, // A
+                explanation: "Đơn phân cấu tạo nên protein là amino acid. (Lưu ý phân biệt: glucose là đơn phân của carbohydrate, nucleotide là đơn phân của nucleic acid)."
+            },
+            {
+                id: 4,
+                question: "Cấu trúc nào có ở tế bào vi khuẩn điển hình?",
+                options: ["Bộ máy Golgi.", "Lục lạp.", "Ribosome.", "Ti thể."],
+                correct: 2, // C
+                explanation: "Vi khuẩn là tế bào nhân sơ nên chưa có nhân hoàn chỉnh và chưa có các bào quan có màng bao bọc (như Golgi, lục lạp, ti thể), nhưng vẫn có ribosome (bào quan không màng) để tổng hợp protein."
+            },
+            {
+                id: 5,
+                question: "Ở tế bào vi khuẩn điển hình, vùng nhân có đặc điểm nào?",
+                options: [
+                    "Có màng kép bao bọc.",
+                    "Thường chứa một phân tử DNA kép dạng vòng.",
+                    "Chỉ chứa RNA, không có DNA.",
+                    "Chứa hệ thống túi màng Golgi."
+                ],
+                correct: 1, // B
+                explanation: "Vùng nhân của tế bào vi khuẩn chưa có màng nhân bao bọc và thường chỉ chứa một phân tử DNA kép, dạng vòng."
+            },
+            {
+                id: 6,
+                question: "Xét các tế bào có cùng hình dạng, kích thước nhỏ thường giúp trao đổi chất thuận lợi hơn vì",
+                options: [
+                    "tỉ lệ diện tích bề mặt/thể tích lớn hơn.",
+                    "tỉ lệ diện tích bề mặt/thể tích nhỏ hơn.",
+                    "tế bào không cần sử dụng năng lượng.",
+                    "tế bào không còn cần màng sinh chất."
+                ],
+                correct: 0, // A
+                explanation: "Tế bào có kích thước nhỏ thì tỉ lệ diện tích bề mặt/thể tích (S/V) lớn hơn, giúp tốc độ trao đổi chất giữa tế bào với môi trường diễn ra nhanh chóng và thuận lợi hơn."
+            },
+            {
+                id: 7,
+                question: "Màng nhân ở tế bào nhân thực điển hình có đặc điểm nào?",
+                options: [
+                    "Là một màng đơn, không có lỗ nhân.",
+                    "Chỉ gồm protein, không có phospholipid.",
+                    "Không ngăn cách nhân với tế bào chất.",
+                    "Gồm hai màng và có các lỗ nhân."
+                ],
+                correct: 3, // D
+                explanation: "Nhân tế bào nhân thực được bao bọc bởi màng kép (gồm hai màng) và trên màng có các lỗ nhân để thực hiện trao đổi chất giữa nhân và tế bào chất."
+            },
+            {
+                id: 8,
+                question: "Vì sao nhân bị tổn thương nặng có thể làm nhiều hoạt động của tế bào bị rối loạn?",
+                options: [
+                    "Nhân tạo phần lớn ATP cho tế bào.",
+                    "Mọi enzyme của tế bào đều nằm trong nhân.",
+                    "Nhân chứa thông tin di truyền điều khiển hoạt động tế bào.",
+                    "Tổn thương nhân làm mất ngay toàn bộ ribosome."
+                ],
+                correct: 2, // C
+                explanation: "Chức năng của nhân là chứa, bảo quản, truyền đạt thông tin di truyền, đồng thời điều khiển và điều hòa mọi hoạt động sống của tế bào. Do đó, nhân tổn thương nặng sẽ làm rối loạn hoạt động tế bào."
+            },
+            {
+                id: 9,
+                question: "Lưới nội chất hạt liên quan nổi bật đến hoạt động nào?",
+                options: [
+                    "Tổng hợp protein tiết và protein màng.",
+                    "Tổng hợp lipid là chức năng duy nhất.",
+                    "Thực hiện quang hợp.",
+                    "Tạo thành vùng nhân của vi khuẩn."
+                ],
+                correct: 0, // A
+                explanation: "Trên bề mặt lưới nội chất hạt có các hạt ribosome bám vào, giữ vai trò tổng hợp nhiều loại protein tiết (đưa ra ngoài tế bào) và protein màng."
+            },
+            {
+                id: 10,
+                question: "Chức năng nào gắn với lưới nội chất trơn?",
+                options: [
+                    "Lưu trữ toàn bộ thông tin di truyền.",
+                    "Tổng hợp lipid và tham gia khử độc.",
+                    "Đóng gói mọi protein của vi khuẩn.",
+                    "Thực hiện quang hợp ở tế bào động vật."
+                ],
+                correct: 1, // B
+                explanation: "Lưới nội chất trơn không có ribosome bám, có chức năng tổng hợp lipid, tham gia chuyển hóa đường và khử độc cho tế bào (rất phát triển ở tế bào gan)."
+            },
+            {
+                id: 11,
+                question: "Bộ máy Golgi có vai trò chủ yếu nào?",
+                options: [
+                    "Tổng hợp protein trực tiếp trên ribosome.",
+                    "Tạo phần lớn ATP cho tế bào.",
+                    "Lưu trữ thông tin di truyền trong DNA.",
+                    "Sửa đổi, phân loại và đóng gói sản phẩm."
+                ],
+                correct: 3, // D
+                explanation: "Bộ máy Golgi đóng vai trò như một nhà máy lắp ráp, có nhiệm vụ sửa đổi, phân loại, đóng gói và phân phối các sản phẩm (như protein, lipid) tới nơi cần thiết."
+            },
+            {
+                id: 12,
+                question: "Tế bào cơ tim hoạt động liên tục thường có nhiều ti thể. Đặc điểm này chủ yếu đáp ứng nhu cầu",
+                options: [
+                    "hấp thụ ánh sáng để quang hợp.",
+                    "tạo thành cellulose bao quanh tế bào.",
+                    "cung cấp ATP cho hoạt động của tế bào.",
+                    "đóng gói protein vào túi tiết."
+                ],
+                correct: 2, // C
+                explanation: "Ti thể thực hiện quá trình hô hấp tế bào để cung cấp nguồn năng lượng ATP dồi dào cho tế bào cơ tim co bóp liên tục suốt đời."
+            },
+            {
+                id: 13,
+                question: "Một tế bào rễ cây không có lục lạp nhưng vẫn sống và hoạt động. Nhận định nào phù hợp?",
+                options: [
+                    "Tế bào này không cần ATP.",
+                    "Không có lục lạp không đồng nghĩa với không có ti thể.",
+                    "Tế bào này chắc chắn không có nhân.",
+                    "Tế bào này phải thuộc nhóm nhân sơ."
+                ],
+                correct: 1, // B
+                explanation: "Ở thực vật, chỉ các tế bào quang hợp (như tế bào lá) mới có lục lạp; tế bào rễ nằm dưới đất không quang hợp nên không có lục lạp, nhưng vẫn có ti thể để hô hấp tạo ATP duy trì sự sống."
+            },
+            {
+                id: 14,
+                question: "Cấu trúc nào không có màng bao bọc?",
+                options: ["Lysosome.", "Bộ máy Golgi.", "Không bào.", "Ribosome."],
+                correct: 3, // D
+                explanation: "Ribosome là bào quan không có màng bao bọc (cấu tạo từ rRNA và protein). Các bào quan còn lại (lysosome, Golgi, không bào) đều được bao bọc bởi một lớp màng."
+            },
+            {
+                id: 15,
+                question: "Cặp bào quan nào đều được bao bọc bởi màng kép?",
+                options: [
+                    "Ti thể và lục lạp.",
+                    "Golgi và lysosome.",
+                    "Lưới nội chất hạt và lưới nội chất trơn.",
+                    "Ribosome và không bào."
+                ],
+                correct: 0, // A
+                explanation: "Trong tế bào nhân thực, ti thể và lục lạp (cùng với nhân tế bào) là các cấu trúc được bao bọc bởi lớp màng kép."
+            },
+            {
+                id: 16,
+                question: "Hai tế bào X, Y thuộc hai nhóm thực vật và động vật. X có thành cellulose và không bào trung tâm lớn; Y không có thành tế bào. Kết luận nào đúng?",
+                options: [
+                    "X, Y đều là tế bào động vật.",
+                    "X là động vật, Y là thực vật.",
+                    "X là thực vật, Y là động vật.",
+                    "X, Y đều là tế bào thực vật."
+                ],
+                correct: 2, // C
+                explanation: "Tế bào thực vật điển hình có thành cellulose vững chắc và không bào trung tâm lớn (tế bào X). Tế bào động vật không có thành tế bào và không có lục lạp (tế bào Y)."
+            },
+            {
+                id: 17,
+                question: "Một tế bào tuyến vẫn tổng hợp protein Q trên lưới nội chất hạt. Nếu sự vận chuyển Q từ lưới nội chất hạt đến Golgi bị ngăn cản, dự đoán nào phù hợp?",
+                options: [
+                    "Lượng Q tiết ra ngoài luôn giữ nguyên.",
+                    "Golgi tự tổng hợp Q để thay thế.",
+                    "Lượng Q tiết ra ngoài chắc chắn tăng.",
+                    "Lượng Q mới tổng hợp tiết ra ngoài giảm."
+                ],
+                correct: 3, // D
+                explanation: "Con đường tiết protein: Ribosome lưới nội chất hạt → Túi vận chuyển → Golgi → Túi tiết → Xuất bào. Nếu ngăn cản vận chuyển từ lưới nội chất hạt sang Golgi, chuỗi tiết bị gián đoạn nên lượng protein Q mới tổng hợp tiết ra ngoài sẽ giảm."
+            },
+            {
+                id: 18,
+                question: "Protein tiết vẫn được tạo ra và chuyển qua Golgi. Nếu chỉ ngăn túi tiết hòa với màng sinh chất, hiện tượng nào có thể xuất hiện?",
+                options: [
+                    "Protein tích tụ trong túi tiết, lượng tiết ra ngoài giảm.",
+                    "Protein ngừng được tổng hợp ngay lập tức.",
+                    "Mọi protein trong tế bào đều mất cấu trúc.",
+                    "Protein đi tự do qua lớp phospholipid ra ngoài."
+                ],
+                correct: 0, // A
+                explanation: "Khi túi tiết không thể hòa màng với màng sinh chất để xuất bào, các phân tử protein không được giải phóng ra ngoài nên bị tích tụ ứ đọng bên trong các túi tiết, làm lượng protein tiết ra ngoài giảm."
+            },
+            {
+                id: 19,
+                question: "Hai nhóm tế bào cơ M và N có cùng số ti thể và mật độ protein tạo ATP. Tổng diện tích màng trong ti thể của M là 120, của N là 60 đơn vị tương đối; các điều kiện khác như nhau. Dự đoán nào phù hợp?",
+                options: [
+                    "M và N có khả năng tạo ATP luôn bằng nhau.",
+                    "N có khả năng tạo ATP cao hơn M.",
+                    "M có khả năng cung cấp ATP cao hơn N.",
+                    "Diện tích màng trong không liên quan tạo ATP."
+                ],
+                correct: 2, // C
+                explanation: "Màng trong ti thể gấp nếp chứa các hệ protein/enzyme tạo ATP. Khi số ti thể và mật độ protein như nhau, nhóm M có diện tích màng trong lớn hơn (120 > 60) sẽ có nhiều hệ protein tạo ATP hơn → cung cấp ATP cao hơn N."
+            },
+            {
+                id: 20,
+                question: "Giải thích nào phù hợp về nguy cơ bệnh gan ở người thường xuyên uống nhiều rượu bia?",
+                options: [
+                    "Gan không có enzyme chuyển hóa rượu.",
+                    "Gan chuyển hóa rượu; rượu và sản phẩm chuyển hóa có thể gây tổn thương tế bào gan.",
+                    "Rượu luôn được chuyển ngay thành chất hoàn toàn vô hại.",
+                    "Bia không thể ảnh hưởng đến gan vì không phải rượu mạnh."
+                ],
+                correct: 1, // B
+                explanation: "Lưới nội chất trơn trong tế bào gan đảm nhận chức năng chuyển hóa và khử độc. Tuy nhiên, khi uống nhiều rượu bia kéo dài, lượng rượu và các sản phẩm trung gian chuyển hóa độc hại vượt quá khả năng xử lý, gây tổn thương và chết tế bào gan."
+            },
+            {
+                id: 21,
+                question: "Đặc điểm nào phù hợp với khuếch tán được hỗ trợ?",
+                options: [
+                    "Chất tan qua trực tiếp lớp phospholipid, không cần protein.",
+                    "Chất tan đi ngược gradient nhờ hệ protein cần ATP.",
+                    "Màng bao lấy hạt rắn, tạo túi đưa vào tế bào.",
+                    "Chất tan theo gradient qua protein màng, không dùng năng lượng chuyển hóa."
+                ],
+                correct: 3, // D
+                explanation: "Khuếch tán được hỗ trợ là hình thức vận chuyển thụ động: chất tan di chuyển xuôi chiều gradient nồng độ (từ cao sang thấp) thông qua protein vận chuyển trên màng và không tiêu tốn năng lượng chuyển hóa (ATP)."
+            },
+            {
+                id: 22,
+                question: "Trong mô hình, ion Z đi từ môi trường 2 mmol/L vào dịch bào 7 mmol/L bằng hệ protein cần ATP. Đây là",
+                options: [
+                    "vận chuyển chủ động.",
+                    "khuếch tán đơn giản.",
+                    "khuếch tán được hỗ trợ.",
+                    "xuất bào."
+                ],
+                correct: 0, // A
+                explanation: "Ion Z di chuyển từ nơi có nồng độ thấp (2 mmol/L) sang nơi có nồng độ cao (7 mmol/L) tức là đi ngược chiều gradient nồng độ, đồng thời cần protein vận chuyển và tiêu tốn năng lượng ATP → Đây là vận chuyển chủ động."
+            },
+            {
+                id: 23,
+                question: "Ngâm lát rau có các tế bào còn sống trong dung dịch ưu trương so với dịch bào. Coi chất tan không qua màng trong thời gian xét. Dự đoán nào phù hợp?",
+                options: [
+                    "Nước đi vào, tế bào tăng sức trương.",
+                    "Nước đi ra, tế bào giảm sức trương.",
+                    "Nước ngừng hoàn toàn chuyển động qua màng.",
+                    "Thành cellulose bị hòa tan ngay lập tức."
+                ],
+                correct: 1, // B
+                explanation: "Môi trường ưu trương có nồng độ chất tan cao hơn bên trong dịch bào, do đó nước sẽ thẩm thấu từ trong tế bào ra môi trường bên ngoài, làm tế bào mất nước, co lại và giảm sức trương."
+            },
+            {
+                id: 24,
+                question: "Trong một mô hình, màng sinh chất bị ngăn lõm vào tạo túi, còn các protein vận chuyển vẫn hoạt động bình thường. Quá trình nào bị giảm trực tiếp?",
+                options: [
+                    "Khuếch tán O₂ qua lớp phospholipid.",
+                    "Vận chuyển ion qua protein màng.",
+                    "Thu nhận giọt dịch ngoại bào bằng ẩm bào.",
+                    "Thẩm thấu của nước qua màng."
+                ],
+                correct: 2, // C
+                explanation: "Ẩm bào (thu nhận giọt dịch ngoại bào) là hình thức nhập bào hoạt động nhờ sự biến dạng của màng sinh chất (lõm vào tạo túi bao lấy giọt dịch). Khi màng không thể lõm vào tạo túi, quá trình ẩm bào bị giảm trực tiếp."
+            },
+            {
+                id: 25,
+                question: "Chất tan X không mang điện được vận chuyển thụ động qua màng. Ban đầu nồng độ X ngoài tế bào là 9 mmol/L, trong tế bào là 5 mmol/L. Khi bên ngoài giảm còn 3 mmol/L, bên trong vẫn là 5 mmol/L, chiều vận chuyển ròng của X là",
+                options: [
+                    "từ trong ra ngoài, không dùng năng lượng chuyển hóa.",
+                    "từ ngoài vào trong, không dùng năng lượng chuyển hóa.",
+                    "từ trong ra ngoài, bắt buộc dùng ATP.",
+                    "không còn X đi qua màng."
+                ],
+                correct: 0, // A
+                explanation: "Vận chuyển thụ động luôn đưa chất tan từ nơi có nồng độ cao sang nơi có nồng độ thấp và không tiêu tốn năng lượng. Lúc sau, bên trong (5 mmol/L) cao hơn bên ngoài (3 mmol/L), nên chiều vận chuyển ròng của X là từ trong ra ngoài, không dùng năng lượng chuyển hóa."
+            }
+        ];
+
+        const part2Data = [
+            {
+                id: 1,
+                stem: "Xét cấu tạo và hoạt động của tế bào vi khuẩn điển hình. Trong tình huống thẩm thấu, coi chất tan không đi qua màng trong thời gian xét.",
+                items: [
+                    {
+                        key: "a",
+                        text: "Tế bào có màng sinh chất, tế bào chất, vùng nhân và ribosome.",
+                        correct: true,
+                        explanation: "Nhận định ĐÚNG. Tế bào vi khuẩn điển hình gồm các thành phần chính: thành tế bào, màng sinh chất, tế bào chất (chứa ribosome) và vùng nhân."
+                    },
+                    {
+                        key: "b",
+                        text: "Vùng nhân được bao bọc bởi màng kép giống nhân của tế bào thực vật.",
+                        correct: false,
+                        explanation: "Nhận định SAI. Vi khuẩn là tế bào nhân sơ nên vùng nhân CHƯA có màng nhân bao bọc (khác với nhân của tế bào thực vật có màng kép)."
+                    },
+                    {
+                        key: "c",
+                        text: "Kích thước nhỏ làm tỉ lệ diện tích bề mặt/thể tích nhỏ, nên trao đổi chất thuận lợi.",
+                        correct: false,
+                        explanation: "Nhận định SAI. Kích thước nhỏ giúp tỉ lệ diện tích bề mặt/thể tích (S/V) LỚN chứ không phải nhỏ, nhờ đó trao đổi chất mới diễn ra thuận lợi."
+                    },
+                    {
+                        key: "d",
+                        text: "Nếu thành tế bào bị loại bỏ nhưng màng sinh chất còn nguyên vẹn, đặt tế bào vào môi trường nhược trương có thể làm tế bào trương và vỡ.",
+                        correct: true,
+                        explanation: "Nhận định ĐÚNG. Thành tế bào giúp định hình và chống lại tác động của áp suất thẩm thấu. Khi mất thành tế bào và gặp môi trường nhược trương, nước đi từ ngoài vào trong làm tế bào trương lên và có thể bị vỡ."
+                    }
+                ]
+            },
+            {
+                id: 2,
+                stem: "Một tế bào tuyến tổng hợp và tiết enzyme có bản chất protein theo đường của hệ thống nội màng.",
+                items: [
+                    {
+                        key: "a",
+                        text: "Nhân điển hình có màng kép và các lỗ nhân tham gia trao đổi với tế bào chất.",
+                        correct: true,
+                        explanation: "Nhận định ĐÚNG. Nhân tế bào nhân thực có màng kép và các lỗ nhân cho phép trao đổi vật chất giữa nhân và tế bào chất."
+                    },
+                    {
+                        key: "b",
+                        text: "Ribosome gắn trên lưới nội chất hạt liên quan đến tổng hợp protein tiết.",
+                        correct: true,
+                        explanation: "Nhận định ĐÚNG. Lưới nội chất hạt có ribosome bám giữ chức năng tổng hợp các protein tiết và protein màng."
+                    },
+                    {
+                        key: "c",
+                        text: "Lưới nội chất và Golgi nối thông trực tiếp nên protein chuyển giữa hai nơi không cần túi màng.",
+                        correct: false,
+                        explanation: "Nhận định SAI. Khoang lưới nội chất hạt và khoang bộ máy Golgi KHÔNG nối thông trực tiếp với nhau; protein phải được chuyển từ lưới nội chất hạt sang Golgi bằng các túi vận chuyển."
+                    },
+                    {
+                        key: "d",
+                        text: "Nếu chỉ ngăn túi tiết hòa màng sinh chất, trong khi protein vẫn được tổng hợp, lượng protein tiết ra ngoài có xu hướng tăng.",
+                        correct: false,
+                        explanation: "Nhận định SAI. Ngăn túi tiết hòa màng sinh chất sẽ làm protein bị ứ đọng trong túi, không xuất bào được nên lượng protein tiết ra ngoài sẽ GIẢM (chứ không tăng)."
+                    }
+                ]
+            },
+            {
+                id: 3,
+                stem: "Xét đặc điểm của các cấu trúc và bào quan ở tế bào nhân thực.",
+                items: [
+                    {
+                        key: "a",
+                        text: "Ribosome không có màng bao bọc.",
+                        correct: true,
+                        explanation: "Nhận định ĐÚNG. Ribosome là bào quan không có màng bao bọc, có mặt ở cả tế bào nhân sơ và tế bào nhân thực."
+                    },
+                    {
+                        key: "b",
+                        text: "Ti thể và lục lạp đều được bao bọc bởi một màng đơn.",
+                        correct: false,
+                        explanation: "Nhận định SAI. Cả ti thể và lục lạp đều là bào quan được bao bọc bởi MÀNG KÉP (hai lớp màng)."
+                    },
+                    {
+                        key: "c",
+                        text: "Tế bào rễ không có lục lạp thì cũng không thể có ti thể.",
+                        correct: false,
+                        explanation: "Nhận định SAI. Tế bào rễ không quang hợp nên không có lục lạp, nhưng tế bào vẫn cần năng lượng ATP để sống và hoạt động nên vẫn có ti thể để thực hiện hô hấp tế bào."
+                    },
+                    {
+                        key: "d",
+                        text: "Trong mô hình có cùng số ti thể và mật độ protein tạo ATP, nhóm tế bào có diện tích màng trong ti thể lớn hơn có khả năng cung cấp ATP cao hơn khi các điều kiện khác như nhau.",
+                        correct: true,
+                        explanation: "Nhận định ĐÚNG. Màng trong ti thể gấp nếp chứa các hệ protein tạo ATP; diện tích màng trong lớn hơn nghĩa là chứa nhiều hệ protein tạo ATP hơn nên cung cấp ATP nhiều hơn."
+                    }
+                ]
+            },
+            {
+                id: 4,
+                stem: "Xét vận chuyển qua màng. Với thẩm thấu, chất tan X không đi qua màng trong thời gian xét; nồng độ chất tan của dịch bào được quy đổi tương đương dung dịch X.",
+                items: [
+                    {
+                        key: "a",
+                        text: "Ẩm bào là một dạng xuất bào đưa giọt dịch ra khỏi tế bào.",
+                        correct: false,
+                        explanation: "Nhận định SAI. Ẩm bào là một dạng NHẬP BÀO (đưa giọt dịch ngoại bào VÀO bên trong tế bào), không phải xuất bào."
+                    },
+                    {
+                        key: "b",
+                        text: "Chất tan chuyển ngược gradient qua hệ protein cần năng lượng là vận chuyển chủ động.",
+                        correct: true,
+                        explanation: "Nhận định ĐÚNG. Vận chuyển chủ động đưa chất tan đi ngược chiều gradient nồng độ (từ thấp đến cao), cần protein vận chuyển và tiêu tốn năng lượng ATP."
+                    },
+                    {
+                        key: "c",
+                        text: "Trong môi trường đẳng trương, nước vẫn có thể qua màng theo hai chiều, nhưng không có dòng nước ròng.",
+                        correct: true,
+                        explanation: "Nhận định ĐÚNG. Trong môi trường đẳng trương (nồng độ chất tan bằng trong tế bào), các phân tử nước vẫn di chuyển qua lại hai chiều với tốc độ bằng nhau (đi ra bằng đi vào), nên không có sự thay đổi thể tích ròng."
+                    },
+                    {
+                        key: "d",
+                        text: "Tế bào có dịch bào tương đương X 0,3 mol/L, được chuyển từ dung dịch X 0,1 mol/L sang X 0,6 mol/L; sau khi chuyển, nước có xu hướng đi vào tế bào.",
+                        correct: false,
+                        explanation: "Nhận định SAI. Dung dịch X 0,6 mol/L có nồng độ cao hơn dịch bào (0,3 mol/L) nên là môi trường ƯU TRƯƠNG. Khi đặt vào môi trường ưu trương, nước sẽ có xu hướng thẩm thấu đi TỪ TRONG RA NGOÀI tế bào."
+                    }
+                ]
+            }
+        ];
+
+        const part3Data = [
+            {
+                id: 1,
+                question: "Cho các thành phần: (1) màng sinh chất; (2) tế bào chất; (3) vùng nhân; (4) ribosome; (5) nhân có màng bao bọc; (6) lưới nội chất hạt; (7) ti thể. Có bao nhiêu thành phần trong danh sách có ở tế bào vi khuẩn điển hình?",
+                correct: 4,
+                explanation: "Đáp án đúng là 4. Bao gồm: (1) màng sinh chất, (2) tế bào chất, (3) vùng nhân và (4) ribosome. Vi khuẩn là tế bào nhân sơ nên không có (5) nhân có màng bao bọc, (6) lưới nội chất hạt và (7) ti thể."
+            },
+            {
+                id: 2,
+                question: "Cho các cấu trúc: (1) nhân; (2) ti thể; (3) lục lạp; (4) lưới nội chất; (5) bộ máy Golgi; (6) ribosome. Có bao nhiêu cấu trúc được bao bọc bởi màng kép?",
+                correct: 3,
+                explanation: "Đáp án đúng là 3. Các cấu trúc được bao bọc bởi màng kép gồm: (1) nhân, (2) ti thể và (3) lục lạp. (Lưới nội chất và bộ máy Golgi có 1 màng; ribosome không có màng)."
+            },
+            {
+                id: 3,
+                question: "Có bao nhiêu nhận định sau đúng về đường tổng hợp và tiết protein qua hệ thống nội màng?\n(1) Protein tiết được tổng hợp trên ribosome gắn lưới nội chất hạt.\n(2) Protein rời lưới nội chất hạt đến Golgi bằng túi vận chuyển.\n(3) Golgi sửa đổi, phân loại và đóng gói sản phẩm.\n(4) Túi tiết hòa với màng sinh chất để giải phóng protein ra ngoài.\n(5) Mọi protein trong tế bào đều bắt buộc phải đi qua Golgi.\n(6) Khoang lưới nội chất hạt nối thông trực tiếp với khoang Golgi.",
+                correct: 4,
+                explanation: "Đáp án đúng là 4. Các nhận định đúng là (1), (2), (3), (4). Nhận định (5) sai vì các protein dùng trong tế bào chất (tổng hợp ở ribosome tự do) không đi qua Golgi; nhận định (6) sai vì hai khoang không nối thông trực tiếp mà qua túi vận chuyển."
+            },
+            {
+                id: 4,
+                question: "Có bao nhiêu trường hợp sau thuộc vận chuyển thụ động?\n(1) CO₂ qua trực tiếp lớp phospholipid từ nơi có nồng độ cao đến nơi có nồng độ thấp.\n(2) Ion khoáng qua protein từ nơi có nồng độ thấp đến nơi có nồng độ cao, cần ATP.\n(3) Glucose qua protein màng theo gradient, không dùng năng lượng chuyển hóa.\n(4) Màng sinh chất bao lấy hạt rắn, tạo túi đưa vào tế bào.\n(5) Nước đi vào tế bào thực vật từ môi trường nhược trương; chất tan không qua màng trong thời gian xét.",
+                correct: 3,
+                explanation: "Đáp án đúng là 3. Các trường hợp vận chuyển thụ động gồm: (1) khuếch tán đơn giản, (3) khuếch tán được hỗ trợ, và (5) thẩm thấu. Trường hợp (2) là vận chuyển chủ động; trường hợp (4) là thực bào (nhập bào bằng túi màng)."
+            },
+            {
+                id: 5,
+                question: "Trong một mô hình, dịch bào tế bào thực vật tương đương dung dịch X 0,4 mol/L. Có năm dung dịch X lần lượt là 0,1; 0,25; 0,4; 0,5 và 0,7 mol/L. X không qua màng trong thời gian xét. Có bao nhiêu dung dịch làm nước có xu hướng đi từ tế bào ra ngoài?",
+                correct: 2,
+                explanation: "Đáp án đúng là 2. Nước đi từ tế bào ra ngoài khi tế bào đặt trong môi trường ưu trương (có nồng độ chất tan cao hơn dịch bào 0,4 mol/L). Trong 5 dung dịch trên, có 2 dung dịch thỏa mãn là: 0,5 mol/L và 0,7 mol/L."
+            },
+            {
+                id: 6,
+                question: "Bảng sau mô tả sự phát triển của lưới nội chất hạt và Golgi ở bốn nhóm tế bào có cùng thể tích:\n• Nhóm A: Lưới nội chất hạt phát triển mạnh | Bộ máy Golgi phát triển mạnh\n• Nhóm B: Lưới nội chất hạt phát triển mạnh | Bộ máy Golgi kém phát triển\n• Nhóm C: Lưới nội chất hạt kém phát triển | Bộ máy Golgi phát triển mạnh\n• Nhóm D: Lưới nội chất hạt kém phát triển | Bộ máy Golgi kém phát triển\nCó bao nhiêu nhóm có đặc điểm của cả hai bào quan phù hợp với chức năng tổng hợp và tiết nhiều protein?",
+                correct: 1,
+                explanation: "Đáp án đúng là 1 (chỉ có Nhóm A). Để tổng hợp và tiết nhiều protein ra ngoài, tế bào cần phối hợp đồng bộ cả lưới nội chất hạt (tổng hợp protein tiết) và bộ máy Golgi (hoàn thiện, đóng gói vào túi tiết), do đó cả hai bào quan này đều phải phát triển mạnh."
+            }
+        ];
+
+        const part4Data = [
+            {
+                id: 1,
+                question: "Trình bày cấu trúc, chức năng của nhân tế bào nhân thực.",
+                answer: `
+                    <div class="space-y-2 text-sm text-slate-700">
+                        <p><strong class="text-bio-800">1. Cấu trúc của nhân tế bào nhân thực:</strong></p>
+                        <ul class="list-disc pl-5 space-y-1">
+                            <li><strong>Màng nhân:</strong> Là màng kép (gồm 2 lớp màng), trên màng có nhiều <strong>lỗ nhân</strong> giúp trao đổi chất giữa nhân và tế bào chất.</li>
+                            <li><strong>Dịch nhân:</strong> Chứa chất nhiễm sắc và nhân con.</li>
+                            <li><strong>Chất nhiễm sắc:</strong> Gồm phân tử DNA liên kết với protein.</li>
+                            <li><strong>Nhân con (hạch nhân):</strong> Là nơi tổng hợp rRNA và lắp ráp các tiểu phần của ribosome.</li>
+                        </ul>
+                        <p class="pt-1"><strong class="text-bio-800">2. Chức năng của nhân tế bào:</strong></p>
+                        <ul class="list-disc pl-5 space-y-1">
+                            <li>Chứa đựng, bảo quản và truyền đạt thông tin di truyền qua các thế hệ tế bào.</li>
+                            <li>Điều khiển và điều hòa mọi hoạt động sống của tế bào.</li>
+                        </ul>
+                    </div>
+                `
+            },
+            {
+                id: 2,
+                question: "Trình bày cấu trúc, chức năng của lưới nội chất. Vì sao những người thường xuyên uống nhiều rượu bia dễ mắc các bệnh về gan? Giải thích ở mức độ tế bào.",
+                answer: `
+                    <div class="space-y-2 text-sm text-slate-700">
+                        <p><strong class="text-bio-800">1. Cấu trúc và chức năng của lưới nội chất:</strong></p>
+                        <ul class="list-disc pl-5 space-y-1">
+                            <li><strong>Cấu trúc chung:</strong> Là hệ thống màng đơn gồm các ống và túi dẹp thông với nhau thành một mạng lưới trong tế bào chất, chia làm 2 loại:</li>
+                            <li><strong>Lưới nội chất hạt:</strong> Trên bề mặt màng có đính nhiều hạt <em>ribosome</em>. Chức năng: tổng hợp nhiều loại protein tiết và protein màng.</li>
+                            <li><strong>Lưới nội chất trơn:</strong> Không có ribosome bám, chứa nhiều hệ enzyme. Chức năng: tổng hợp lipid, tham gia chuyển hóa đường và khử độc cho tế bào.</li>
+                        </ul>
+                        <p class="pt-1"><strong class="text-bio-800">2. Giải thích nguy cơ bệnh gan khi uống nhiều rượu bia:</strong></p>
+                        <ul class="list-disc pl-5 space-y-1">
+                            <li>Tế bào gan có hệ thống <strong>lưới nội chất trơn</strong> rất phát triển để đảm nhận chức năng chuyển hóa và khử độc các chất đưa vào cơ thể (trong đó có rượu).</li>
+                            <li>Khi thường xuyên uống nhiều rượu bia kéo dài, lượng rượu (ethanol) và các sản phẩm chuyển hóa trung gian độc hại (như acetaldehyde) vượt quá khả năng khử độc của tế bào gan, gây tổn thương màng bào quan, hủy hoại tế bào gan, dẫn tới gan nhiễm mỡ, viêm gan, xơ gan.</li>
+                        </ul>
+                    </div>
+                `
+            },
+            {
+                id: 3,
+                question: "Mô tả đường đi của protein từ nơi tổng hợp đến bên ngoài tế bào; nêu vai trò của lưới nội chất hạt, Golgi và các túi màng.",
+                answer: `
+                    <div class="space-y-2 text-sm text-slate-700">
+                        <p><strong class="text-bio-800">1. Sơ đồ đường đi của protein tiết:</strong></p>
+                        <div class="p-2.5 bg-bio-50 border border-bio-200 rounded-xl font-medium text-bio-900 text-xs sm:text-sm">
+                            Ribosome gắn lưới nội chất hạt → Túi vận chuyển → Bộ máy Golgi → Túi tiết → Xuất bào (túi hòa màng sinh chất, đưa protein ra ngoài).
+                        </div>
+                        <p class="pt-1"><strong class="text-bio-800">2. Vai trò của từng thành phần:</strong></p>
+                        <ul class="list-disc pl-5 space-y-1">
+                            <li><strong>Lưới nội chất hạt:</strong> Là nơi các ribosome bám tổng hợp chuỗi polypeptide, tiếp nhận protein vào xoang lưới nội chất để gấp cuộn bước đầu.</li>
+                            <li><strong>Túi vận chuyển:</strong> Tách ra từ lưới nội chất hạt, vận chuyển protein đến bộ máy Golgi (vì khoang lưới nội chất và Golgi không nối thông trực tiếp).</li>
+                            <li><strong>Bộ máy Golgi:</strong> Tiếp nhận, sửa đổi (gắn thêm nhóm chức), phân loại và đóng gói protein hoàn chỉnh vào các túi tiết.</li>
+                            <li><strong>Túi tiết:</strong> Đưa protein đã hoàn thiện di chuyển tới màng sinh chất, hòa nhập với màng sinh chất (xuất bào) để giải phóng protein ra bên ngoài tế bào.</li>
+                        </ul>
+                    </div>
+                `
+            }
+        ];
+
+        // =========================================================================
+        // QUẢN LÝ TRẠNG THÁI (STATE) CỦA ỨNG DỤNG
+        // =========================================================================
+        let part1Questions = [...originalPart1Data];
+        let state = {
+            p1Answers: {}, // { questionId: selectedOptionIndex }
+            p2Answers: {}, // { "qId_itemKey": true/false }
+            p3Answers: {}, // { questionId: { value: number, isCorrect: boolean } }
+            p4Revealed: {}, // { questionId: boolean }
+            sectionFilter: 'ALL',
+            wrongOnly: false
+        };
+
+        const TOTAL_GRADABLE_ITEMS = 25 + (4 * 4) + 6; // 25 câu P1 + 16 ý P2 + 6 câu P3 = 47 mục chấm điểm
+
+        // =========================================================================
+        // HÀM HIỂN THỊ THÔNG BÁO TOAST
+        // =========================================================================
+        let toastTimeout;
+        function showToast(msg, icon = '✅') {
+            const toast = document.getElementById('toast');
+            document.getElementById('toast-msg').textContent = msg;
+            document.getElementById('toast-icon').textContent = icon;
+            toast.classList.remove('hidden');
+            clearTimeout(toastTimeout);
+            toastTimeout = setTimeout(() => {
+                toast.classList.add('hidden');
+            }, 2500);
+        }
+
+        // =========================================================================
+        // TÍNH TOÁN & CẬP NHẬT THỐNG KÊ REAL-TIME
+        // =========================================================================
+        function updateStats() {
+            let correctCount = 0;
+            let wrongCount = 0;
+
+            // Tính Phần I
+            part1Questions.forEach(q => {
+                if (state.p1Answers[q.id] !== undefined) {
+                    if (state.p1Answers[q.id] === q.correct) correctCount++;
+                    else wrongCount++;
+                }
+            });
+
+            // Tính Phần II
+            part2Data.forEach(q => {
+                q.items.forEach(item => {
+                    const key = `${q.id}_${item.key}`;
+                    if (state.p2Answers[key] !== undefined) {
+                        if (state.p2Answers[key] === item.correct) correctCount++;
+                        else wrongCount++;
+                    }
+                });
+            });
+
+            // Tính Phần III
+            part3Data.forEach(q => {
+                if (state.p3Answers[q.id] !== undefined) {
+                    if (state.p3Answers[q.id].isCorrect) correctCount++;
+                    else wrongCount++;
+                }
+            });
+
+            const doneCount = correctCount + wrongCount;
+            const rate = doneCount > 0 ? Math.round((correctCount / doneCount) * 100) : 0;
+            const progressPercent = Math.round((doneCount / TOTAL_GRADABLE_ITEMS) * 100);
+
+            document.getElementById('stat-done').textContent = doneCount;
+            document.getElementById('stat-total').textContent = TOTAL_GRADABLE_ITEMS;
+            document.getElementById('stat-correct').textContent = correctCount;
+            document.getElementById('stat-wrong').textContent = wrongCount;
+            document.getElementById('stat-rate').textContent = `${rate}%`;
+
+            document.getElementById('progress-bar').style.width = `${progressPercent}%`;
+            document.getElementById('progress-text').textContent = `${progressPercent}%`;
+        }
+
+        // =========================================================================
+        // RENDER PHẦN I: TRẮC NGHIỆM NHIỀU LỰA CHỌN
+        // =========================================================================
+        function renderPart1() {
+            const container = document.getElementById('container-P1');
+            container.innerHTML = '';
+            const letters = ['A', 'B', 'C', 'D'];
+            let visibleCount = 0;
+
+            part1Questions.forEach((q, displayIdx) => {
+                const userAns = state.p1Answers[q.id];
+                const isAnswered = userAns !== undefined;
+                const isCorrect = isAnswered && userAns === q.correct;
+                const isWrong = isAnswered && userAns !== q.correct;
+
+                if (state.wrongOnly && !isWrong) return;
+                visibleCount++;
+
+                const card = document.createElement('div');
+                card.className = `bg-white rounded-2xl p-5 border transition-all shadow-xs ${
+                    isCorrect ? 'border-bio-300 bg-bio-50/10' : 
+                    isWrong ? 'border-rose-300 bg-rose-50/10' : 'border-slate-200 hover:border-bio-300'
+                }`;
+
+                let badgeHtml = '';
+                if (isCorrect) {
+                    badgeHtml = `<span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-bold bg-bio-100 text-bio-700">✓ Chính xác</span>`;
+                } else if (isWrong) {
+                    badgeHtml = `<span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-bold bg-rose-100 text-rose-700">✕ Sai rồi</span>`;
+                }
+
+                let optionsHtml = q.options.map((optText, optIdx) => {
+                    let btnStyle = 'border-slate-200 bg-slate-50/50 hover:bg-bio-50 hover:border-bio-400 text-slate-700';
+                    let circleStyle = 'bg-white border-slate-300 text-slate-600';
+                    let statusIcon = '';
+
+                    if (isAnswered) {
+                        if (optIdx === q.correct) {
+                            btnStyle = 'border-bio-500 bg-bio-50 text-bio-900 font-semibold ring-1 ring-bio-500';
+                            circleStyle = 'bg-bio-600 border-bio-600 text-white';
+                            statusIcon = `<span class="ml-auto text-bio-600 font-bold text-sm">✓ Đúng</span>`;
+                        } else if (optIdx === userAns && isWrong) {
+                            btnStyle = 'border-rose-500 bg-rose-50 text-rose-900 font-medium ring-1 ring-rose-500';
+                            circleStyle = 'bg-rose-600 border-rose-600 text-white';
+                            statusIcon = `<span class="ml-auto text-rose-600 font-bold text-sm">✕ Bạn chọn</span>`;
+                        } else {
+                            btnStyle = 'border-slate-200 bg-slate-50/40 text-slate-400 opacity-75';
+                        }
+                    }
+
+                    return `
+                        <button onclick="selectPart1(${q.id}, ${optIdx})" 
+                            class="w-full text-left p-3.5 rounded-xl border transition-all flex items-center gap-3 cursor-pointer ${btnStyle}">
+                            <span class="w-7 h-7 rounded-lg border flex items-center justify-center text-xs font-bold shrink-0 transition-colors ${circleStyle}">
+                                ${letters[optIdx]}
+                            </span>
+                            <span class="text-sm leading-snug">${optText}</span>
+                            ${statusIcon}
+                        </button>
+                    `;
+                }).join('');
+
+                // Khung giải thích tự động hiện ngay khi chọn SAI
+                let explanationHtml = '';
+                if (isWrong) {
+                    explanationHtml = `
+                        <div class="explanation-box mt-4 p-4 rounded-xl bg-amber-50 border border-amber-200 text-slate-800">
+                            <div class="flex items-center gap-2 text-amber-800 font-bold text-xs uppercase tracking-wider mb-1.5">
+                                <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 text-amber-600" viewBox="0 0 20 20" fill="currentColor">
+                                    <path fill-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7-4a1 1 0 11-2 0 1 1 0 012 0zM9 9a1 1 0 000 2v3a1 1 0 001 1h1a1 1 0 100-2v-3a1 1 0 00-1-1H9z" clip-rule="evenodd" />
+                                </svg>
+                                <span>Giải thích chi tiết (Đáp án đúng: ${letters[q.correct]})</span>
+                            </div>
+                            <p class="text-sm text-slate-700 leading-relaxed">${q.explanation}</p>
+                        </div>
+                    `;
+                }
+
+                card.innerHTML = `
+                    <div class="flex items-start justify-between gap-2 mb-3.5">
+                        <h3 class="text-sm sm:text-base font-bold text-slate-900 leading-relaxed">
+                            <span class="text-bio-700">Câu ${displayIdx + 1}:</span> ${q.question}
+                        </h3>
+                        <div class="shrink-0">${badgeHtml}</div>
+                    </div>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-2.5">
+                        ${optionsHtml}
+                    </div>
+                    ${explanationHtml}
+                `;
+                container.appendChild(card);
+            });
+
+            return visibleCount;
+        }
+
+        function selectPart1(questionId, optionIdx) {
+            state.p1Answers[questionId] = optionIdx;
+            const q = part1Questions.find(item => item.id === questionId);
+            if (optionIdx === q.correct) {
+                showToast("Chính xác! Làm tốt lắm 🎉", "✅");
+            } else {
+                showToast("Chưa chính xác! Xem giải thích bên dưới nhé", "💡");
+            }
+            renderAll();
+        }
+
+        // =========================================================================
+        // RENDER PHẦN II: TRẮC NGHIỆM ĐÚNG / SAI
+        // =========================================================================
+        function renderPart2() {
+            const container = document.getElementById('container-P2');
+            container.innerHTML = '';
+            let visibleCount = 0;
+
+            part2Data.forEach(q => {
+                // Kiểm tra xem câu này có ý nào sai không (nếu bật lọc câu sai)
+                const hasWrongItem = q.items.some(item => {
+                    const ans = state.p2Answers[`${q.id}_${item.key}`];
+                    return ans !== undefined && ans !== item.correct;
+                });
+
+                if (state.wrongOnly && !hasWrongItem) return;
+                visibleCount++;
+
+                const card = document.createElement('div');
+                card.className = 'bg-white rounded-2xl p-5 border border-slate-200 shadow-xs space-y-4';
+
+                const itemsHtml = q.items.map(item => {
+                    const key = `${q.id}_${item.key}`;
+                    const userAns = state.p2Answers[key];
+                    const isAnswered = userAns !== undefined;
+                    const isCorrect = isAnswered && userAns === item.correct;
+                    const isWrong = isAnswered && userAns !== item.correct;
+
+                    if (state.wrongOnly && !isWrong) return '';
+
+                    let rowBg = 'bg-slate-50/70 border-slate-200';
+                    if (isCorrect) rowBg = 'bg-bio-50/60 border-bio-300';
+                    if (isWrong) rowBg = 'bg-rose-50/60 border-rose-300';
+
+                    // Style nút Đúng
+                    let btnTrueStyle = 'bg-white border-slate-300 text-slate-700 hover:bg-bio-50 hover:border-bio-400';
+                    if (isAnswered) {
+                        if (item.correct === true) {
+                            btnTrueStyle = 'bg-bio-600 border-bio-600 text-white font-bold shadow-xs';
+                        } else if (userAns === true && isWrong) {
+                            btnTrueStyle = 'bg-rose-600 border-rose-600 text-white font-bold shadow-xs';
+                        } else {
+                            btnTrueStyle = 'bg-white border-slate-200 text-slate-400 opacity-60';
+                        }
+                    }
+
+                    // Style nút Sai
+                    let btnFalseStyle = 'bg-white border-slate-300 text-slate-700 hover:bg-rose-50 hover:border-rose-400';
+                    if (isAnswered) {
+                        if (item.correct === false) {
+                            btnFalseStyle = 'bg-bio-600 border-bio-600 text-white font-bold shadow-xs';
+                        } else if (userAns === false && isWrong) {
+                            btnFalseStyle = 'bg-rose-600 border-rose-600 text-white font-bold shadow-xs';
+                        } else {
+                            btnFalseStyle = 'bg-white border-slate-200 text-slate-400 opacity-60';
+                        }
+                    }
+
+                    let explanationHtml = '';
+                    if (isWrong) {
+                        explanationHtml = `
+                            <div class="explanation-box mt-3 p-3 rounded-xl bg-amber-50 border border-amber-200 text-xs sm:text-sm text-slate-700">
+                                <span class="font-bold text-amber-800">💡 Giải thích ý ${item.key}): </span>${item.explanation}
+                            </div>
+                        `;
+                    }
+
+                    return `
+                        <div class="p-3.5 rounded-xl border transition-all ${rowBg}">
+                            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                                <div class="text-sm text-slate-800 leading-relaxed flex-1">
+                                    <span class="font-bold text-emerald-700 mr-1">${item.key})</span> ${item.text}
+                                    ${isCorrect ? '<span class="ml-2 inline-block text-xs font-bold text-bio-700 bg-bio-100 px-2 py-0.5 rounded-full">✓ Đúng</span>' : ''}
+                                    ${isWrong ? '<span class="ml-2 inline-block text-xs font-bold text-rose-700 bg-rose-100 px-2 py-0.5 rounded-full">✕ Sai</span>' : ''}
+                                </div>
+                                <div class="flex items-center gap-2 shrink-0 self-end sm:self-center">
+                                    <button onclick="selectPart2(${q.id}, '${item.key}', true)" 
+                                        class="px-3.5 py-1.5 rounded-lg border text-xs font-semibold transition-all cursor-pointer ${btnTrueStyle}">
+                                        Đúng
+                                    </button>
+                                    <button onclick="selectPart2(${q.id}, '${item.key}', false)" 
+                                        class="px-3.5 py-1.5 rounded-lg border text-xs font-semibold transition-all cursor-pointer ${btnFalseStyle}">
+                                        Sai
+                                    </button>
+                                </div>
+                            </div>
+                            ${explanationHtml}
+                        </div>
+                    `;
+                }).join('');
+
+                card.innerHTML = `
+                    <div class="border-b border-slate-100 pb-3">
+                        <h3 class="text-sm sm:text-base font-bold text-slate-900 leading-relaxed">
+                            <span class="text-emerald-700">Câu ${q.id}:</span> ${q.stem}
+                        </h3>
+                    </div>
+                    <div class="space-y-2.5">
+                        ${itemsHtml}
+                    </div>
+                `;
+                container.appendChild(card);
+            });
+
+            return visibleCount;
+        }
+
+        function selectPart2(qId, itemKey, val) {
+            const key = `${qId}_${itemKey}`;
+            state.p2Answers[key] = val;
+            const q = part2Data.find(item => item.id === qId);
+            const subItem = q.items.find(i => i.key === itemKey);
+            if (val === subItem.correct) {
+                showToast(`Ý ${itemKey}) Chính xác!`, "✅");
+            } else {
+                showToast(`Ý ${itemKey}) Chưa đúng! Xem giải thích nhé`, "💡");
+            }
+            renderAll();
+        }
+
+        // =========================================================================
+        // RENDER PHẦN III: TRẮC NGHIỆM TRẢ LỜI NGẮN
+        // =========================================================================
+        function renderPart3() {
+            const container = document.getElementById('container-P3');
+            container.innerHTML = '';
+            let visibleCount = 0;
+
+            part3Data.forEach(q => {
+                const record = state.p3Answers[q.id];
+                const isAnswered = record !== undefined;
+                const isCorrect = isAnswered && record.isCorrect;
+                const isWrong = isAnswered && !record.isCorrect;
+
+                if (state.wrongOnly && !isWrong) return;
+                visibleCount++;
+
+                const card = document.createElement('div');
+                card.className = `bg-white rounded-2xl p-5 border transition-all shadow-xs flex flex-col justify-between ${
+                    isCorrect ? 'border-bio-300 bg-bio-50/10' : 
+                    isWrong ? 'border-rose-300 bg-rose-50/10' : 'border-slate-200'
+                }`;
+
+                // Format xuống dòng cho danh sách ý trong câu hỏi
+                const formattedQuestion = q.question.replace(/\n/g, '<br>');
+
+                let feedbackHtml = '';
+                if (isCorrect) {
+                    feedbackHtml = `
+                        <div class="mt-3 p-3 rounded-xl bg-bio-50 border border-bio-200 text-xs sm:text-sm text-bio-800 font-semibold flex items-center gap-2">
+                            <span>✅ Chính xác! Đáp án là <strong>${q.correct}</strong>.</span>
+                        </div>
+                    `;
+                } else if (isWrong) {
+                    feedbackHtml = `
+                        <div class="explanation-box mt-3 p-3.5 rounded-xl bg-amber-50 border border-amber-200 text-xs sm:text-sm text-slate-700">
+                            <div class="font-bold text-rose-700 mb-1">✕ Chưa chính xác (Bạn nhập: ${record.value} | Đáp án đúng: ${q.correct})</div>
+                            <p class="leading-relaxed">${q.explanation}</p>
+                        </div>
+                    `;
+                }
+
+                card.innerHTML = `
+                    <div>
+                        <div class="flex items-center justify-between mb-2">
+                            <span class="px-2.5 py-0.5 rounded-md bg-teal-50 text-teal-800 text-xs font-bold border border-teal-200">Câu ${q.id}</span>
+                            ${isCorrect ? '<span class="text-xs font-bold text-bio-600">✓ Đúng</span>' : ''}
+                            ${isWrong ? '<span class="text-xs font-bold text-rose-600">✕ Sai</span>' : ''}
+                        </div>
+                        <p class="text-sm text-slate-800 leading-relaxed mb-4">${formattedQuestion}</p>
+                    </div>
+                    <div>
+                        <div class="flex items-center gap-2">
+                            <input type="number" id="input-p3-${q.id}" 
+                                value="${isAnswered ? record.value : ''}"
+                                onkeydown="if(event.key==='Enter') checkPart3(${q.id})"
+                                placeholder="Nhập số nguyên..." 
+                                class="w-full px-3.5 py-2 rounded-xl border text-sm font-semibold focus:outline-none focus:ring-2 transition-all ${
+                                    isCorrect ? 'border-bio-400 bg-bio-50/50 text-bio-900 focus:ring-bio-500' :
+                                    isWrong ? 'border-rose-400 bg-rose-50/50 text-rose-900 focus:ring-rose-500' :
+                                    'border-slate-300 bg-slate-50 focus:bg-white focus:border-teal-500 focus:ring-teal-500/20'
+                                }">
+                            <button onclick="checkPart3(${q.id})" 
+                                class="px-4 py-2 rounded-xl bg-teal-600 hover:bg-teal-700 text-white text-sm font-semibold whitespace-nowrap shadow-xs transition-colors cursor-pointer">
+                                Kiểm tra
+                            </button>
+                        </div>
+                        ${feedbackHtml}
+                    </div>
+                `;
+                container.appendChild(card);
+            });
+
+            return visibleCount;
+        }
+
+        function checkPart3(qId) {
+            const inputEl = document.getElementById(`input-p3-${qId}`);
+            const rawVal = inputEl.value.trim();
+            if (rawVal === '' || isNaN(rawVal)) {
+                showToast("Vui lòng nhập một số nguyên hợp lệ!", "⚠️");
+                inputEl.focus();
+                return;
+            }
+            const numVal = parseInt(rawVal, 10);
+            const q = part3Data.find(item => item.id === qId);
+            const isCorrect = numVal === q.correct;
+
+            state.p3Answers[qId] = {
+                value: numVal,
+                isCorrect: isCorrect
+            };
+
+            if (isCorrect) {
+                showToast("Chính xác tuyệt đối!", "✅");
+            } else {
+                showToast("Chưa đúng rồi! Xem lời giải bên dưới nhé", "💡");
+            }
+            renderAll();
+        }
+
+        // =========================================================================
+        // RENDER PHẦN IV: TỰ LUẬN
+        // =========================================================================
+        function renderPart4() {
+            const container = document.getElementById('container-P4');
+            container.innerHTML = '';
+
+            // Nếu đang bật "Chỉ xem câu sai" thì ẩn phần tự luận
+            if (state.wrongOnly) return 0;
+
+            part4Data.forEach(q => {
+                const isRevealed = !!state.p4Revealed[q.id];
+                const card = document.createElement('div');
+                card.className = 'bg-white rounded-2xl p-5 border border-slate-200 shadow-xs';
+
+                card.innerHTML = `
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                        <h3 class="text-sm sm:text-base font-bold text-slate-900 leading-relaxed">
+                            <span class="text-slate-600">Câu ${q.id}:</span> ${q.question}
+                        </h3>
+                        <button onclick="togglePart4(${q.id})" 
+                            class="px-4 py-2 rounded-xl text-xs font-semibold whitespace-nowrap transition-all cursor-pointer self-start sm:self-center ${
+                                isRevealed 
+                                ? 'bg-slate-200 text-slate-700 hover:bg-slate-300' 
+                                : 'bg-bio-600 text-white hover:bg-bio-700 shadow-xs'
+                            }">
+                            ${isRevealed ? 'Ẩn gợi ý đáp án' : 'Xem gợi ý đáp án chi tiết'}
+                        </button>
+                    </div>
+                    ${isRevealed ? `
+                        <div class="explanation-box mt-4 p-4 rounded-xl bg-bio-50/60 border border-bio-200">
+                            ${q.answer}
+                        </div>
+                    ` : ''}
+                `;
+                container.appendChild(card);
+            });
+
+            return part4Data.length;
+        }
+
+        function togglePart4(qId) {
+            state.p4Revealed[qId] = !state.p4Revealed[qId];
+            renderPart4();
+        }
+
+        // =========================================================================
+        // ĐIỀU KHIỂN HIỂN THỊ TỔNG THỂ & BỘ LỌC
+        // =========================================================================
+        function renderAll() {
+            const c1 = renderPart1();
+            const c2 = renderPart2();
+            const c3 = renderPart3();
+            const c4 = renderPart4();
+
+            const sec1 = document.getElementById('section-P1');
+            const sec2 = document.getElementById('section-P2');
+            const sec3 = document.getElementById('section-P3');
+            const sec4 = document.getElementById('section-P4');
+
+            // Ẩn/hiện theo tab phần đang chọn
+            sec1.style.display = (state.sectionFilter === 'ALL' || state.sectionFilter === 'P1') && (!state.wrongOnly || c1 > 0) ? 'block' : 'none';
+            sec2.style.display = (state.sectionFilter === 'ALL' || state.sectionFilter === 'P2') && (!state.wrongOnly || c2 > 0) ? 'block' : 'none';
+            sec3.style.display = (state.sectionFilter === 'ALL' || state.sectionFilter === 'P3') && (!state.wrongOnly || c3 > 0) ? 'block' : 'none';
+            sec4.style.display = (state.sectionFilter === 'ALL' || state.sectionFilter === 'P4') && !state.wrongOnly ? 'block' : 'none';
+
+            // Kiểm tra trạng thái trống khi bật lọc câu sai
+            const emptyState = document.getElementById('empty-wrong-state');
+            let totalVisibleInWrongMode = 0;
+            if (state.sectionFilter === 'ALL') totalVisibleInWrongMode = c1 + c2 + c3;
+            else if (state.sectionFilter === 'P1') totalVisibleInWrongMode = c1;
+            else if (state.sectionFilter === 'P2') totalVisibleInWrongMode = c2;
+            else if (state.sectionFilter === 'P3') totalVisibleInWrongMode = c3;
+
+            if (state.wrongOnly && totalVisibleInWrongMode === 0) {
+                emptyState.classList.remove('hidden');
+            } else {
+                emptyState.classList.add('hidden');
+            }
+
+            updateStats();
+        }
+
+        function setSectionFilter(sec) {
+            state.sectionFilter = sec;
+            document.querySelectorAll('.tab-btn').forEach(btn => {
+                btn.classList.remove('bg-bio-600', 'text-white', 'shadow-xs');
+                btn.classList.add('bg-slate-100', 'text-slate-600');
+            });
+            const activeBtn = document.getElementById(`tab-${sec}`);
+            activeBtn.classList.remove('bg-slate-100', 'text-slate-600');
+            activeBtn.classList.add('bg-bio-600', 'text-white', 'shadow-xs');
+            renderAll();
+        }
+
+        function toggleWrongOnly() {
+            state.wrongOnly = !state.wrongOnly;
+            const btn = document.getElementById('btn-wrong-only');
+            const label = document.getElementById('wrong-filter-label');
+            if (state.wrongOnly) {
+                btn.classList.remove('bg-rose-50/70', 'text-rose-700', 'border-rose-200');
+                btn.classList.add('bg-rose-600', 'text-white', 'border-rose-600');
+                label.textContent = 'Đang lọc câu sai';
+            } else {
+                btn.classList.add('bg-rose-50/70', 'text-rose-700', 'border-rose-200');
+                btn.classList.remove('bg-rose-600', 'text-white', 'border-rose-600');
+                label.textContent = 'Chỉ xem câu sai';
+            }
+            renderAll();
+        }
+
+        function shufflePart1() {
+            for (let i = part1Questions.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [part1Questions[i], part1Questions[j]] = [part1Questions[j], part1Questions[i]];
+            }
+            showToast("Đã xáo trộn ngẫu nhiên 25 câu Phần I!", "🔀");
+            renderAll();
+        }
+
+        function openResetModal() {
+            document.getElementById('reset-modal').classList.remove('hidden');
+        }
+
+        function closeResetModal() {
+            document.getElementById('reset-modal').classList.add('hidden');
+        }
+
+        function confirmReset() {
+            state.p1Answers = {};
+            state.p2Answers = {};
+            state.p3Answers = {};
+            state.p4Revealed = {};
+            state.wrongOnly = false;
+            
+            // Reset giao diện nút lọc câu sai
+            const btn = document.getElementById('btn-wrong-only');
+            btn.classList.add('bg-rose-50/70', 'text-rose-700', 'border-rose-200');
+            btn.classList.remove('bg-rose-600', 'text-white', 'border-rose-600');
+            document.getElementById('wrong-filter-label').textContent = 'Chỉ xem câu sai';
+
+            closeResetModal();
+            showToast("Đã đặt lại toàn bộ bài làm!", "🔄");
+            renderAll();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        // Hiện nút cuộn lên đầu trang khi cuộn xuống
+        window.addEventListener('scroll', () => {
+            const scrollBtn = document.getElementById('scroll-top-btn');
+            if (window.scrollY > 400) {
+                scrollBtn.classList.remove('hidden');
+            } else {
+                scrollBtn.classList.add('hidden');
+            }
+        });
+
+        // Khởi chạy ứng dụng khi tải trang
+        window.addEventListener('DOMContentLoaded', () => {
+            renderAll();
+        });
+    </script>
+</body>
+</html>
